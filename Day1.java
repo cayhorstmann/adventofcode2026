@@ -1,12 +1,13 @@
-import com.horstmann.adventofcode.Util;
 import static com.horstmann.adventofcode.Util.*;
 
 import static java.util.stream.Collectors.*; 
 
 SequencedSet<Map.Entry<Integer, Long>> entries;	// (id, count) sorted by count
 
+// TODO It's wasteful to sort. Just put in two queues
+
 void parse(Path path) throws IOException {
-	var ids = Util.parseIntegers(Files.readString(path));
+	var ids = parseIntegers(Files.readString(path));
 	entries = new TreeSet<>(
 			Comparator.comparing(Map.Entry<Integer, Long>::getValue) // TODO: Why types needed?
 			.thenComparing(Map.Entry::getKey));	
