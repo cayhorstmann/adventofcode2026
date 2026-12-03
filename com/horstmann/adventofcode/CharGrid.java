@@ -80,6 +80,19 @@ public class CharGrid {
     }
     
     /**
+     * Gets the element at a row and column
+     * @param row the row
+     * @param col the column
+     * @return the element or null if the location is not valid
+     */
+    public Character get(int row, int col) {
+        if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length)
+            return grid[row][col];
+        else 
+            return null;
+    }
+
+    /**
      * Gets the element at a location.
      * @param p the (row, col) location
      * @return the element or null if the location is not valid
