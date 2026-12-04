@@ -65,11 +65,21 @@ public class CharGrid {
     
     /**
      * Checks if the given location is a valid key in this grid.
+     * @param row the row
+     * @param col the column
+     * @return true if the location is valid
+     */
+    public boolean isValid(int row, int col) {
+        return row >= 0 && row < grid.length && col >= 0 && col < grid[0].length;
+    }
+
+    /**
+     * Checks if the given location is a valid key in this grid.
      * @param p a (row, col) location
      * @return true if the location is valid
      */
     public boolean isValid(Location p) {
-        return p.row() >= 0 && p.row() < grid.length && p.col() >= 0 && p.col() < grid[0].length;
+        return isValid(p.row(), p.col());
     }
 
     public Stream<Location> locations() {
@@ -86,7 +96,7 @@ public class CharGrid {
      * @return the element or null if the location is not valid
      */
     public Character get(int row, int col) {
-        if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length)
+        if (isValid(row, col))
             return grid[row][col];
         else 
             return null;
@@ -98,25 +108,33 @@ public class CharGrid {
      * @return the element or null if the location is not valid
      */
     public Character get(Location p) {
-        if (isValid(p))
-            return grid[p.row()][p.col()];
-        else 
-            return null;
+    	return get(p.row(), p.col());
     }
     
     /**
      * Sets the element at a location. 
-     * @param p the (row, col) location
+     * @param row the row
+     * @param col the column
      * @param c the new element
-     * @return the old element
+     * @return the old element or null if the location was not valid
      */
-    public Character put(Location p, char c) {
-        if (isValid(p)) {
-            char old = grid[p.row()][p.col()];
-            grid[p.row()][p.col()] = c;
+    public Character put(int row, int col, char c) {
+        if (isValid(row, col)) {
+            char old = grid[row][col];
+            grid[row][col] = c;
             return old;
         } else
             return null;
+    }
+
+    /**
+     * Sets the element at a location. 
+     * @param p the (row, col) location
+     * @param c the new element
+     * @return the old element or null if the location was not valid
+     */
+    public Character put(Location p, char c) {
+    	return put(p.row(), p.col(), c);
     }
     
     /**

@@ -21,19 +21,18 @@ long part1() {
     return squares;
 }
 
+final Character TREE = Character.valueOf('#'); 
+
 boolean isSquare(Location a, Location b) {
 	if (a.equals(b)) return false;
 	var ax = a.col();
 	var ay = a.row();
 	var bx = b.col();
 	var by = b.row();
-	if ((ax + bx + by - ay) % 2 != 0) return false;
-	if ((ay + by + ax - bx) % 2 != 0) return false;
-	var c1 = forest.get((ay + by + ax - bx) / 2, (ax + bx + by - ay) / 2); 
-	if (c1 == null || c1 != '#') return false;
-	var c2 = forest.get((ay + by - ax + bx) / 2, (ax + bx - by + ay) / 2);
-	if (c2 == null || c2 != '#') return false;
-	return true;
+	return (ax + bx + by - ay) % 2 == 0 && 
+		TREE.equals(forest.get((ay + by + ax - bx) / 2, (ax + bx + by - ay) / 2)) &&
+		(ay + by + ax - bx) % 2 == 0 &&
+		TREE.equals(forest.get((ay + by - ax + bx) / 2, (ax + bx - by + ay) / 2));
 }
 
 long part2() {
@@ -44,7 +43,7 @@ long part2() {
 			if (isSquare(a, b))
 				squares++;
 		}
-    return squares / 4;
+    return squares / 4; // TODO: Actually could just look at the diagonal that goes down and right
 }
 
 void main() throws Exception {
