@@ -33,7 +33,6 @@ int colorsNeeded(String barcode) {
 	}
 }
 
-
 long part1() {
 	long sum = 0;
 	for (String barcode : barcodes) {
