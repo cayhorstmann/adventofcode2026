@@ -8,7 +8,6 @@ List<String> buttons;
 void parse(Path path) throws IOException {
 	buttons = new ArrayList<>(List.of(Files.readString(path).split("[\\]\\[ ]+")));
 	buttons.remove(0);
-	log(buttons);
 }
 
 int act(int display, String button) {
