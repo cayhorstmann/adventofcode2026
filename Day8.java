@@ -43,10 +43,10 @@ starting at k - 1, so the reverse is at j = 2k - 2 - i
 
 In the example above, n = 12, k = 4, s_4 = 11, i = 1, j = 5
 
-Then compute recursively (or with a loop) until j < n. Since the s_k grow O(n^2), 
-it takes 10^7ish iterations to get to 10^14 
+Then compute recursively (or with a loop) until j < n. Since j < 2k <= √n, 
+we go from n = 10^14 to 10^7 etc., taking just a few iterations.    
 
- */
+*/
 
 long index(long n, int l) {
 	if (n < l) return n;
