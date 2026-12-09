@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  * CAUTION: In (x, y) coordinates, x is the column and y the row, i.e. use new Location(y, x) 
  * TODO: Maybe make this into a grid of code points in 2025 to avoid (char) casts?
  */
-public class CharGrid {
+public class CharGrid implements Cloneable {
     private char[][] grid;
 
     private CharGrid() {}
@@ -53,6 +53,13 @@ public class CharGrid {
         var result = new CharGrid();
         result.grid = lines.stream().map(String::toCharArray).toArray(char[][]::new);
         return result;
+    }
+    
+    public CharGrid clone() {
+    	var result = new CharGrid();
+    	result.grid = new char[grid.length][];
+    	for (int i = 0; i < grid.length; i++) result.grid[i] = grid[i].clone();
+    	return result;
     }
 
     public int rows() {

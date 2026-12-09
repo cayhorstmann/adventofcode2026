@@ -54,6 +54,14 @@ public enum Direction {
     }
     
     /**
+     * The opposite direction (obtained by making a 180 degree turn)
+     * @return the opposite direction
+     */
+    public Direction opposite() {
+    	return turn(4);
+    }
+    
+    /**
      * The number of 45 degree clockwise turns to yield another direction 
      * @param other the other direction
      * @return the number of turns (between 0 and 7)
