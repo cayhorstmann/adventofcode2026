@@ -55,6 +55,10 @@ public class CharGrid implements Cloneable {
         return result;
     }
     
+    public static CharGrid parse(String lines) {
+    	return parse(List.of(lines.split("\n")));
+    }
+    
     public CharGrid clone() {
     	var result = new CharGrid();
     	result.grid = new char[grid.length][];

@@ -347,6 +347,52 @@ public class Graphs {
         }
         return predecessors;
     }
+    
+    // https://www.redblobgames.com/pathfinding/a-star/introduction.html
+    public static <V> List<V> astar(V from, V goal, Function<V, Set<V>> neighbors, 
+    		ToIntBiFunction<V, V> neighborDistances, ToIntBiFunction<V, V> heuristic) {
+        Map<V, Integer> dist = new HashMap<>();
+        Map<V, V> predecessors = new HashMap<>();
+        Set<V> selected = new HashSet<>();
+        Map<V, Integer> heuristicDistances = new HashMap<>();
+        PriorityQueue<V> q = new PriorityQueue<>(Comparator.comparing(heuristicDistances::get));
+        heuristicDistances.put(from, 0);
+        q.add(from);
+        predecessors.put(from, null);
+        dist.put(from, 0);
+        boolean found = false;
+        while (!found && q.size() > 0) {
+            var s = q.remove();
+            // IO.println(q.size() + " " + dist.get(s) + " " + heuristicDistances.get(s) + " " + s);
+            if (s.equals(goal)) found = true; 
+            else {
+	            selected.add(s);
+	            // For all unselected neighbors
+	            for (var n: neighbors.apply(s)) {
+	                if (!selected.contains(n)) {
+	                    int snd = neighborDistances.applyAsInt(s,  n);
+	                    int nd = dist.getOrDefault(n, Integer.MAX_VALUE);
+	                    int sd = dist.getOrDefault(s, Integer.MAX_VALUE);
+	                    if (nd > sd + snd) {
+	                        q.remove(n);
+	                        dist.put(n, sd + snd);
+	                        heuristicDistances.put(n, sd + snd + heuristic.applyAsInt(n, goal));
+	                        q.add(n);
+	                        predecessors.put(n, s);
+	                    }
+	                }
+	            }
+            }
+        }
+        if (!found) return null;
+        List<V> path = new ArrayList<>();
+        V v = goal;
+        while (v != null) {
+        	path.add(v);
+        	v = predecessors.get(v);
+        }
+        return path;
+    }
 
     /**
      * Computes the connected components of a graph

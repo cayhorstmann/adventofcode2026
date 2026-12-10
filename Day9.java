@@ -13,12 +13,12 @@ enum Connector {
 	
 	char symbol;
 	Set<Direction> directions;
-	int time;
+	int cost;
 	
-	Connector(char symbol, Set<Direction> directions, int time) {
+	Connector(char symbol, Set<Direction> directions, int cost) {
 		this.symbol = symbol;
 		this.directions = directions;
-		this.time = time;
+		this.cost = cost;
 	}
 }
 
@@ -30,7 +30,7 @@ void parse(Path path) throws IOException {
 }
 
 boolean isCompatible(CharGrid g, Location l, Connector c) {
-	if (c.time == 0) return false;
+	if (c.cost == 0) return false;
 	for (var d : Direction.MAIN_DIRECTIONS) { 
 		Character n = g.get(l.moved(d));
 		if (c.directions.contains(d)) {
@@ -39,7 +39,7 @@ boolean isCompatible(CharGrid g, Location l, Connector c) {
 			if (!neighbor.directions.contains(d.opposite())) return false;		
 		} else if (n != null) {
 			Connector neighbor = connectors.get(n);
-			if (neighbor.directions.contains(d.opposite()) && neighbor.time > 0) return false;					
+			if (neighbor.directions.contains(d.opposite()) && neighbor.cost > 0) return false;					
 		}
 	}
 	return true;
@@ -71,7 +71,7 @@ int cost(Location l) {
 long cost() {
 	long sum = 0;
 	for (Location l : grid.locations().toList()) {
-		sum += cost(l) * connectors.get(grid.get(l)).time;
+		sum += cost(l) * connectors.get(grid.get(l)).cost;
 	}
 	return sum;
 	
@@ -91,7 +91,7 @@ int loop(CharGrid g, Location l) {
 	Direction incoming = null;
 	do {
 		Connector c = connectors.get(g.get(n));
-		if (c.time == 0) return 0; 
+		if (c.cost == 0) return 0; 
 		count++;
 		if (incoming == null) {
 			incoming = c.directions.iterator().next();
