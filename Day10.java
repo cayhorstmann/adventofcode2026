@@ -50,24 +50,20 @@ Set<List<Location>> moves2(CharGrid g, List<Location> locs) {
 int shelterRobots2(CharGrid grid) {
 	var robots = grid.findAll('@').toList();
 	var goal = robots.stream().map(r -> shelters.get(grid).get(r)).toList();
-	var shortestPathsToShelter = new HashMap<Location, Map<Location, Integer>>();
-	for (var s : goal) 
-		shortestPathsToShelter.put(s, 
-				Graphs.dijkstraCosts(s, l -> moves(grid, l), (_, _) -> 1));
+	var shortestPathsToShelter = new ArrayList<Map<Location, Integer>>();
+	for (int i = 0; i < goal.size(); i++)
+		shortestPathsToShelter.add( 
+			Graphs.dijkstraCosts(goal.get(i), l -> moves(grid, l), (_, _) -> 1));
 	
-	var result = Graphs.astar(robots, goal, l -> moves2(grid, l), (_, _) -> 1, (cs, gs) -> {
-		int max = 0;
-		
+	var result = Graphs.astar(robots, goal::equals, l -> moves2(grid, l), (_, _) -> 1, cs -> {
+		int max = 0;		
 		for (int i = 0; i < cs.size(); i++) {
-			var c = cs.get(i);
-			var g = gs.get(i);
-			max = Math.max(max, shortestPathsToShelter.get(g).get(c));		
+			max = Math.max(max, shortestPathsToShelter.get(i).get(cs.get(i)));		
 		}
 		return max;		
 	});
 	return result.size() - 1;
 }
-
 
 long part1() {
 	long product = 1;

@@ -349,22 +349,21 @@ public class Graphs {
     }
     
     // https://www.redblobgames.com/pathfinding/a-star/introduction.html
-    public static <V> List<V> astar(V from, V goal, Function<V, Set<V>> neighbors, 
-    		ToIntBiFunction<V, V> neighborDistances, ToIntBiFunction<V, V> heuristic) {
+    public static <V> List<V> astar(V from, Predicate<V> goal, Function<V, Set<V>> neighbors, 
+    		ToIntBiFunction<V, V> neighborDistances, ToIntFunction<V> heuristic) {
         Map<V, Integer> dist = new HashMap<>();
         Map<V, V> predecessors = new HashMap<>();
         Set<V> selected = new HashSet<>();
-        Map<V, Integer> heuristicDistances = new HashMap<>();
-        PriorityQueue<V> q = new PriorityQueue<>(Comparator.comparing(heuristicDistances::get));
-        heuristicDistances.put(from, 0);
+        Map<V, Integer> hdist = new HashMap<>();
+        PriorityQueue<V> q = new PriorityQueue<>(Comparator.comparing(hdist::get));
+        hdist.put(from, 0);
         q.add(from);
         predecessors.put(from, null);
         dist.put(from, 0);
-        boolean found = false;
-        while (!found && q.size() > 0) {
+        V found = null;
+        while (found == null && q.size() > 0) {
             var s = q.remove();
-            // IO.println(q.size() + " " + dist.get(s) + " " + heuristicDistances.get(s) + " " + s);
-            if (s.equals(goal)) found = true; 
+            if (goal.test(s)) found = s; 
             else {
 	            selected.add(s);
 	            // For all unselected neighbors
@@ -374,9 +373,10 @@ public class Graphs {
 	                    int nd = dist.getOrDefault(n, Integer.MAX_VALUE);
 	                    int sd = dist.getOrDefault(s, Integer.MAX_VALUE);
 	                    if (nd > sd + snd) {
-	                        q.remove(n);
 	                        dist.put(n, sd + snd);
-	                        heuristicDistances.put(n, sd + snd + heuristic.applyAsInt(n, goal));
+	                    	// Note: DO NOT remove the stale n from q--that's O(n)
+	                    	// It is harmless to leave in place
+	                        hdist.put(n, sd + snd + heuristic.applyAsInt(n));
 	                        q.add(n);
 	                        predecessors.put(n, s);
 	                    }
@@ -384,9 +384,9 @@ public class Graphs {
 	            }
             }
         }
-        if (!found) return null;
+        if (found == null) return null;
         List<V> path = new ArrayList<>();
-        V v = goal;
+        V v = found;
         while (v != null) {
         	path.add(v);
         	v = predecessors.get(v);
