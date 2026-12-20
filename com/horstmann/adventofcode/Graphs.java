@@ -265,6 +265,44 @@ public class Graphs {
         }
         return dist;
     }
+    
+    /**
+     * Computes the minimum costs from a given vertex to all vertices in the graph  
+     * @param <V> The type of the graph's vertices
+     * @param root the starting vertex
+     * @param neighbors yields the neighbors of a vertex
+     * @param neighborDistances yields the cost of an edge joining two neighboring vertices
+     * @return a map with the cost of the shortest path from the root to each vertex
+     */
+    public static <V> Map<V, Long> longDijkstraCosts(V root, Function<V, Set<V>> neighbors, ToLongBiFunction<V, V> neighborDistances) {
+        Map<V, Long> dist = new HashMap<>();
+        Set<V> selected = new HashSet<>();
+        // TODO: Why not just enqueue the nodes and measure with dist? 
+        PriorityQueue<Map.Entry<V, Long>> q = new PriorityQueue<>(
+                Map.Entry.<V, Long>comparingByValue(Comparator.<Long>naturalOrder()));
+        q.add(Map.entry(root, 0L));
+        dist.put(root, 0L);
+        while (q.size() > 0) {
+            var e = q.remove();
+            var s = e.getKey();
+            selected.add(s);
+            // For all unselected neighbors
+            for (var n: neighbors.apply(s)) {
+                if (!selected.contains(n)) {
+                    long snd = neighborDistances.applyAsLong(s,  n);
+                    long nd = dist.getOrDefault(n, Long.MAX_VALUE);
+                    long sd = dist.getOrDefault(s, Long.MAX_VALUE);
+                    if (nd > sd + snd) {
+                        q.remove(Map.entry(n, nd));
+                        dist.put(n, sd + snd);
+                        q.add(Map.entry(n, sd + snd));
+                    }
+                }
+            }
+        }
+        return dist;
+    }
+
 
     /**
      * Computes shortest paths from a given vertex to all vertices in the graph  
