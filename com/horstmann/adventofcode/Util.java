@@ -68,6 +68,7 @@ public class Util {
             case Map.Entry<?, ?> e -> 
                s.length() <= margin ? s 
                     : Util.format(e.getKey()) + "=\n" + Util.format(e.getValue());
+            case long[] a -> Arrays.toString(a);
             case long[][] a -> Arrays.deepToString(a).replace("],", "]\n");
             case null -> "null";
             default -> s;
